@@ -2,9 +2,8 @@
 
 A Kafka-like distributed message queue built in Go for educational purposes. Implements core distributed systems concepts including Raft consensus, consumer groups, and replication.
 
-![Go Version](https://img.shields.io/badge/go-1.21+-blue)
+![Go Version](https://img.shields.io/badge/go-1.24+-blue)
 ![Status](https://img.shields.io/badge/status-functional-green)
-![License](https://img.shields.io/badge/license-MIT-yellow)
 
 ## Features
 
@@ -14,7 +13,7 @@ A Kafka-like distributed message queue built in Go for educational purposes. Imp
 - **Replication**: ISR (In-Sync Replicas) with configurable acks (0, 1, all)
 - **gRPC API**: High-performance RPC with Protocol Buffers
 - **REST API**: HTTP/JSON gateway with Swagger UI
-- **Benchmarked**: 46k msg/s throughput, 1ms p99 latency
+- **Benchmark CLI**: Measure throughput and p99 latency against a running broker
 
 ## Architecture
 
@@ -36,15 +35,15 @@ A Kafka-like distributed message queue built in Go for educational purposes. Imp
 
 ### Prerequisites
 
-- Go 1.21+
+- Go 1.24+ (`go.mod` specifies Go 1.24.4 as the preferred toolchain)
 - Protocol Buffers compiler (for regenerating protos)
 
 ### Installation
 
 ```bash
-git clone https://github.com/adwaiy/mq.git
+git clone https://github.com/adwaiyrandale/mq.git
 cd mq
-go mod tidy
+go mod download
 ```
 
 ### Run Single Broker
@@ -116,7 +115,7 @@ curl http://localhost:8080/v1/topics
 
 **Quick Test:**
 ```bash
-# Run automated test suite
+# Run REST smoke checks with the broker and gateway already running
 ./scripts/quick-test.sh
 
 # Or with custom URL
@@ -241,6 +240,10 @@ go run ./cmd/benchmark -brokers=localhost:9001 -count=50000 -concurrency=20
 
 ## Usage Example
 
+The examples below use the module path declared in `go.mod`,
+`github.com/adwaiy/mq`. It differs from the GitHub clone URL; use these
+imports when running examples from the checkout.
+
 ### Producer
 
 ```go
@@ -338,17 +341,9 @@ mq/
 └── configs/               # Configuration files
 ```
 
-## Benchmark Results
+## Measuring Performance
 
-**Single Node Performance**:
-
-| Acks Level | Throughput | Latency (p99) |
-|------------|------------|---------------|
-| 0 (Fire-forget) | 46,098 msg/s | 1.12 ms |
-| 1 (Leader) | 42,889 msg/s | 1.02 ms |
-| -1 (All) | 42,050 msg/s | 1.18 ms |
-
-Run benchmarks:
+Start a broker first, then run the benchmark CLI to measure throughput and p99 latency on your setup. Use `-acks` to select an acknowledgment level.
 ```bash
 go run ./cmd/benchmark -brokers=localhost:9001 -count=50000 -concurrency=20 -size=512
 ```
@@ -403,19 +398,22 @@ Example:
 
 ## Testing
 
+The repository has no `*_test.go` files. Run the standalone checks below rather than using `go test` as evidence that these behaviors were exercised. For REST checks, see the gateway quick start above.
+
 ```bash
 # Test Raft consensus
 go run ./cmd/test_raft
+```
 
+Before running the consumer group check, follow [Run Single Broker](#run-single-broker)
+and leave the broker running on `localhost:9001`. Run the check from another terminal:
+
+```bash
 # Test consumer groups
 go run ./cmd/test_consumers
-
-# Test multi-broker cluster
-go run ./cmd/test_cluster
-
-# Run all benchmarks
-go run ./cmd/benchmark -brokers=localhost:9001
 ```
+
+For a manual multi-broker check, follow [Run 3-Node Cluster](#run-3-node-cluster).
 
 ## Future Scope
 
@@ -433,10 +431,6 @@ This project was built for educational purposes. Potential enhancements:
 - [Raft Paper](https://raft.github.io/raft.pdf)
 - [Kafka Documentation](https://kafka.apache.org/documentation/)
 - [Designing Data-Intensive Applications](https://dataintensive.net/) by Martin Kleppmann
-
-## License
-
-MIT
 
 ## Acknowledgments
 
