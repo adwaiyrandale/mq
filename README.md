@@ -403,13 +403,17 @@ The repository has no `*_test.go` files. Run the standalone checks below rather 
 ```bash
 # Test Raft consensus
 go run ./cmd/test_raft
+```
 
+Before running the consumer group check, follow [Run Single Broker](#run-single-broker)
+and leave the broker running on `localhost:9001`. Run the check from another terminal:
+
+```bash
 # Test consumer groups
 go run ./cmd/test_consumers
-
-# Test multi-broker cluster
-go run ./cmd/test_cluster
 ```
+
+For a manual multi-broker check, follow [Run 3-Node Cluster](#run-3-node-cluster).
 
 ## Future Scope
 
